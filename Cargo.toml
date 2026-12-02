@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = ["crates/hospitalos-harness"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/ABHA-HospitalOS/hospitalos"
