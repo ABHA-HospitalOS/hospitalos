@@ -1,0 +1,26 @@
+# Build
+/target/
+**/__pycache__/
+*.pyc
+.venv/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# Patient data and hospital-specific config — never commit
+data/real/
+**/*.phi.*
+config/hospital-*.toml
+*.sqlite
+*.db
+
+# Editors
+.idea/
+.vscode/
+.DS_Store
