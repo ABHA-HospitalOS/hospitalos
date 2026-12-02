@@ -1,0 +1,11 @@
+[package]
+name = "hospitalos-harness"
+version = "0.0.1"
+description = "Agent harness core for HospitalOS: model provider, tool and agent-loop contracts"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Day 01: std-only on purpose. Tokio, Serde and Axum arrive on Days 02-03
+# when the HTTP API and structured outputs need them.
+[dependencies]
