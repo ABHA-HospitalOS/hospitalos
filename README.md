@@ -39,6 +39,7 @@ See [`docs/architecture.md`](docs/architecture.md) and the decision records in [
 | Path | Purpose |
 |---|---|
 | `crates/hospitalos-harness` | Core contracts: `ModelProvider`, `Tool`, `Agent` loop |
+| `crates/hospitalos-api` | HTTP API (Axum); `GET /health` |
 | `docs/` | Architecture notes and ADRs |
 
 ## Build and test
@@ -46,6 +47,15 @@ See [`docs/architecture.md`](docs/architecture.md) and the decision records in [
 ```bash
 cargo test --workspace
 ```
+
+## Run the API
+
+```bash
+cargo run -p hospitalos-api          # listens on 127.0.0.1:8080
+curl http://127.0.0.1:8080/health    # {"status":"ok","service":"hospitalos-api","version":"0.0.1"}
+```
+
+Set `HOSPITALOS_PORT` to use a different port.
 
 ## Roadmap
 
