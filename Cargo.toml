@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/hospitalos-harness"]
+members = ["crates/hospitalos-harness", "crates/hospitalos-api"]
 
 [workspace.package]
 edition = "2021"
