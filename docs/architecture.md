@@ -11,7 +11,7 @@
 | Harness | Agent loop, tool dispatch, step limits, error handling | Day 01 skeleton |
 | Model provider | One trait over hosted APIs, local models and test mocks | Trait defined |
 | Tool registry | Typed, named capabilities the model may request | Basic map; typed schemas Day 04 |
-| API | HTTP entry point for staff-facing clients | Day 02 |
+| API | HTTP entry point for staff-facing clients | Day 02: Axum, `GET /health` (ADR 0002) |
 | Skills | Domain operations (patient lookup, scheduling, …) | Day 06 |
 | HIS connectors | Adapters to existing hospital software | Week 4 |
 | ABDM / FHIR | National health-ID and record interoperability | Separate track |

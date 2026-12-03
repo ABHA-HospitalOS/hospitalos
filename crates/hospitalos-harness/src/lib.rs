@@ -74,7 +74,12 @@ pub struct Agent<M: ModelProvider> {
 
 impl<M: ModelProvider> Agent<M> {
     pub fn new(model: M, system_prompt: impl Into<String>) -> Self {
-        Self { model, tools: HashMap::new(), system_prompt: system_prompt.into(), max_steps: 8 }
+        Self {
+            model,
+            tools: HashMap::new(),
+            system_prompt: system_prompt.into(),
+            max_steps: 8,
+        }
     }
 
     pub fn with_max_steps(mut self, n: usize) -> Self {
@@ -87,16 +92,26 @@ impl<M: ModelProvider> Agent<M> {
     }
 
     pub fn run(&mut self, task: &str) -> Result<RunOutcome, HarnessError> {
-        let mut history = vec![Message::System(self.system_prompt.clone()), Message::User(task.into())];
+        let mut history = vec![
+            Message::System(self.system_prompt.clone()),
+            Message::User(task.into()),
+        ];
 
         for step in 1..=self.max_steps {
             match self.model.next_action(&history)? {
                 ModelAction::FinalAnswer(answer) => {
                     history.push(Message::Assistant(answer.clone()));
-                    return Ok(RunOutcome { answer, steps: step, history });
+                    return Ok(RunOutcome {
+                        answer,
+                        steps: step,
+                        history,
+                    });
                 }
                 ModelAction::CallTool { tool, input } => {
-                    let t = self.tools.get(&tool).ok_or_else(|| HarnessError::UnknownTool(tool.clone()))?;
+                    let t = self
+                        .tools
+                        .get(&tool)
+                        .ok_or_else(|| HarnessError::UnknownTool(tool.clone()))?;
                     let output = t.call(&input)?;
                     history.push(Message::ToolResult { tool, output });
                 }
@@ -114,37 +129,57 @@ mod tests {
     struct ScriptedModel(Vec<ModelAction>);
     impl ModelProvider for ScriptedModel {
         fn next_action(&mut self, _h: &[Message]) -> Result<ModelAction, HarnessError> {
-            if self.0.is_empty() { return Err(HarnessError::Model("script exhausted".into())); }
+            if self.0.is_empty() {
+                return Err(HarnessError::Model("script exhausted".into()));
+            }
             Ok(self.0.remove(0))
         }
     }
 
     struct Echo;
     impl Tool for Echo {
-        fn name(&self) -> &str { "echo" }
-        fn description(&self) -> &str { "returns its input" }
-        fn call(&self, input: &str) -> Result<String, HarnessError> { Ok(input.to_string()) }
+        fn name(&self) -> &str {
+            "echo"
+        }
+        fn description(&self) -> &str {
+            "returns its input"
+        }
+        fn call(&self, input: &str) -> Result<String, HarnessError> {
+            Ok(input.to_string())
+        }
     }
 
     fn call(tool: &str, input: &str) -> ModelAction {
-        ModelAction::CallTool { tool: tool.into(), input: input.into() }
+        ModelAction::CallTool {
+            tool: tool.into(),
+            input: input.into(),
+        }
     }
 
     #[test]
     fn runs_tool_then_answers() {
-        let model = ScriptedModel(vec![call("echo", "hi"), ModelAction::FinalAnswer("done".into())]);
+        let model = ScriptedModel(vec![
+            call("echo", "hi"),
+            ModelAction::FinalAnswer("done".into()),
+        ]);
         let mut agent = Agent::new(model, "test");
         agent.register_tool(Box::new(Echo));
         let out = agent.run("say hi").unwrap();
         assert_eq!(out.answer, "done");
         assert_eq!(out.steps, 2);
-        assert!(out.history.contains(&Message::ToolResult { tool: "echo".into(), output: "hi".into() }));
+        assert!(out.history.contains(&Message::ToolResult {
+            tool: "echo".into(),
+            output: "hi".into()
+        }));
     }
 
     #[test]
     fn rejects_unknown_tool() {
         let mut agent = Agent::new(ScriptedModel(vec![call("delete_patient", "42")]), "test");
-        assert_eq!(agent.run("x").unwrap_err(), HarnessError::UnknownTool("delete_patient".into()));
+        assert_eq!(
+            agent.run("x").unwrap_err(),
+            HarnessError::UnknownTool("delete_patient".into())
+        );
     }
 
     #[test]
@@ -152,6 +187,9 @@ mod tests {
         let script = (0..5).map(|_| call("echo", "loop")).collect();
         let mut agent = Agent::new(ScriptedModel(script), "test").with_max_steps(3);
         agent.register_tool(Box::new(Echo));
-        assert_eq!(agent.run("x").unwrap_err(), HarnessError::StepLimitExceeded(3));
+        assert_eq!(
+            agent.run("x").unwrap_err(),
+            HarnessError::StepLimitExceeded(3)
+        );
     }
 }
